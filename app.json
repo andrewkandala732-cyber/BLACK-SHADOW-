@@ -5,6 +5,12 @@
   "logo": "https://black-shadow.vercel.app/icon.png",
   "keywords": ["whatsapp", "baileys", "bot", "black-shadow"],
   "stack": "container",
+  "formation": {
+    "worker": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  },
   "env": {
     "BOT_NAME": { "description": "Bot display name", "value": "BLACK SHADOW", "required": false },
     "OWNER_NAME": { "description": "Owner display name", "value": "BLACK SHADOW", "required": false },

@@ -2,6 +2,12 @@
 
 Node.js + Baileys bot with three ways to link a device:
 
+[![Deploy worker to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/andrewkandala732-cyber/BLACK-SHADOW-)
+[![Deploy worker to Railway](https://railway.com/button.svg)](https://railway.com/new?repo=andrewkandala732-cyber/BLACK-SHADOW-)
+[![Deploy worker to Koyeb](https://www.koyeb.com/static/images/deploy/button.svg)](https://app.koyeb.com/deploy?type=git&repository=github.com/andrewkandala732-cyber/BLACK-SHADOW-&branch=main&name=black-shadow)
+[![Deploy worker to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://www.heroku.com/deploy?template=https://github.com/andrewkandala732-cyber/BLACK-SHADOW-)
+[![Deploy portal to Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fandrewkandala732-cyber%2FBLACK-SHADOW-&project-name=black-shadow-portal&root-directory=portal)
+
 1. **QR code** — `npm start`, then scan the QR printed in the terminal.
 2. **Pairing code on boot** — `PAIR_PHONE=254712345678 npm start`.
 3. **Remote pairing** — the Vercel portal or Telegram pairing bot, served by the persistent worker.
@@ -62,10 +68,15 @@ both values the worker logs `worker disabled` and only the local QR / `PAIR_PHON
 
 ## Deploy
 
-This bot needs a persistent Node.js process and writable storage for its WhatsApp session. Deploy it
-to a persistent service (for example Render, Koyeb, or a Docker host) using the included `Dockerfile`.
-Set `PAIR_PHONE` and/or the Supabase variables in the host's environment settings as needed. Persist
-the `SESSION_DIR` directory across restarts; otherwise you will need to link the device again.
+This bot needs a persistent Node.js process and writable storage for its WhatsApp session. Use one of
+the worker deployment buttons above for Render, Railway, Koyeb, or Heroku. They deploy the bot worker;
+the Vercel button deploys only the portal. Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and
+`TELEGRAM_BOT_TOKEN` in the worker's environment. Set `PAIR_PHONE` only if you want to pair the
+worker's own WhatsApp connection at startup.
+
+Persist `/app/session` across restarts. Render's included `render.yaml` provisions a disk; on Railway
+and Koyeb, attach a persistent volume at `/app/session`. Heroku has ephemeral storage, so its worker
+may need to be paired again after a restart. Hosting plans may incur charges.
 
 Vercel is supported for the portal only. Do not deploy the WhatsApp worker there: serverless functions
 can stop between requests, which breaks the WhatsApp connection and pairing worker.
