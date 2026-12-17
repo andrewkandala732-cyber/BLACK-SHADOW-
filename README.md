@@ -1,6 +1,6 @@
 # BLACK SHADOW — WhatsApp Bot
 
-NodeJS + Baileys bot with three ways to link a device:
+Node.js + Baileys bot with three ways to link a device:
 
 1. **QR code** — `npm start`, then scan the QR printed in the terminal.
 2. **Pairing code on boot** — `PAIR_PHONE=254712345678 npm start`.
@@ -10,16 +10,17 @@ NodeJS + Baileys bot with three ways to link a device:
 
 ```bash
 npm install
-cp .env.example .env
 npm start
 ```
 
 The terminal prints a QR code. In WhatsApp open **Linked devices → Link a device** and scan it.
+The bot reads configuration from environment variables; it does not load values from a `.env` file.
 
 ### Link with a pairing code instead
 
 ```bash
-PAIR_PHONE=254712345678 npm start
+export PAIR_PHONE=254712345678
+npm start
 # or
 PAIR_PHONE=254712345678 npm run pair
 ```
@@ -43,17 +44,19 @@ The web portal and the Telegram bot both write rows into the `pairing_requests` 
 Supabase project. This worker polls that table, asks WhatsApp for a real pairing code, and writes the
 code back so the portal can display it.
 
-Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to enable the worker. Without them the worker logs
-`worker disabled` and only the local QR / `PAIR_PHONE` paths work.
+Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as environment variables on the bot host to enable
+the worker. Keep the service-role key private; never put it in browser or frontend configuration.
+Without both values the worker logs `worker disabled` and only the local QR / `PAIR_PHONE` paths work.
 
 ## Deploy
 
-| Platform | How |
-| --- | --- |
-| Heroku | `app.json` + `Procfile` — one click deploy |
-| Vercel | `vercel.json` — serverless entry |
-| Koyeb | Dockerfile build |
-| Render | Dockerfile build |
+This bot needs a persistent Node.js process and writable storage for its WhatsApp session. Deploy it
+to a persistent service (for example Render, Koyeb, or a Docker host) using the included `Dockerfile`.
+Set `PAIR_PHONE` and/or the Supabase variables in the host's environment settings as needed. Persist
+the `SESSION_DIR` directory across restarts; otherwise you will need to link the device again.
+
+Serverless platforms such as Vercel are not supported: they can stop the process between requests,
+which breaks the WhatsApp connection and pairing worker.
 
 ## Commands
 
