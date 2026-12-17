@@ -4,7 +4,7 @@ Node.js + Baileys bot with three ways to link a device:
 
 1. **QR code** — `npm start`, then scan the QR printed in the terminal.
 2. **Pairing code on boot** — `PAIR_PHONE=254712345678 npm start`.
-3. **Remote pairing** — the web portal or @BlackShadowOfficial_bot, served by the running bot.
+3. **Remote pairing** — the Vercel portal or Telegram pairing bot, served by the persistent worker.
 
 ## Quick start
 
@@ -38,15 +38,27 @@ process — never from the static web page.
 - Delete `./session` and retry if the stored session is stale or was logged out.
 - The portal shows **Worker not responding** after 45 seconds when nothing is polling the queue.
 
-## Pairing queue
+## Vercel portal and Telegram pairing
 
-The web portal and the Telegram bot both write rows into the `pairing_requests` table of the shared
-Supabase project. This worker polls that table, asks WhatsApp for a real pairing code, and writes the
-code back so the portal can display it.
+The `portal/` directory is a separate Vercel project. In Vercel, import this repository and set the
+project's **Root Directory** to `portal`. Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as
+server-side environment variables for the Vercel project, plus a random `PAIRING_RATE_LIMIT_SECRET`
+for request throttling. The service-role key and rate-limit secret are only used by the serverless
+API route; never expose them in browser variables such as `NEXT_PUBLIC_*`.
 
-Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as environment variables on the bot host to enable
-the worker. Keep the service-role key private; never put it in browser or frontend configuration.
-Without both values the worker logs `worker disabled` and only the local QR / `PAIR_PHONE` paths work.
+Run `portal/pairing_requests.sql` in the Supabase SQL Editor to create or update the queue table.
+The Vercel API creates pending requests; it does not connect to WhatsApp or generate codes itself.
+
+Deploy the repository root separately as a persistent Node.js worker. Configure `SUPABASE_URL` and
+`SUPABASE_SERVICE_ROLE_KEY` to the same Supabase project, plus `TELEGRAM_BOT_TOKEN` from BotFather.
+The Telegram bot supports `/pair 254712345678` in a private chat. Pairing codes and request status
+are restricted to private chats to avoid exposing codes in groups.
+
+The persistent worker polls the shared `pairing_requests` table, requests a real WhatsApp pairing
+code, and writes the result back for both the portal and Telegram bot.
+
+Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the bot host to enable the queue worker. Without
+both values the worker logs `worker disabled` and only the local QR / `PAIR_PHONE` paths work.
 
 ## Deploy
 
@@ -55,8 +67,8 @@ to a persistent service (for example Render, Koyeb, or a Docker host) using the 
 Set `PAIR_PHONE` and/or the Supabase variables in the host's environment settings as needed. Persist
 the `SESSION_DIR` directory across restarts; otherwise you will need to link the device again.
 
-Serverless platforms such as Vercel are not supported: they can stop the process between requests,
-which breaks the WhatsApp connection and pairing worker.
+Vercel is supported for the portal only. Do not deploy the WhatsApp worker there: serverless functions
+can stop between requests, which breaks the WhatsApp connection and pairing worker.
 
 ## Commands
 
