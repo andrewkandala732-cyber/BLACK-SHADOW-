@@ -1,0 +1,22 @@
+{
+  "name": "BLACK SHADOW",
+  "description": "BLACK SHADOW WhatsApp bot — NodeJS + Baileys with web and Telegram device linking",
+  "repository": "https://github.com/black-shadow/black-shadow-bot",
+  "logo": "https://black-shadow.vercel.app/icon.png",
+  "keywords": ["whatsapp", "baileys", "bot", "black-shadow"],
+  "stack": "container",
+  "env": {
+    "BOT_NAME": { "description": "Bot display name", "value": "BLACK SHADOW", "required": false },
+    "OWNER_NAME": { "description": "Owner display name", "value": "BLACK SHADOW", "required": false },
+    "OWNER_NUMBERS": { "description": "Comma separated owner numbers", "value": "254107418922,254743760083", "required": false },
+    "PREFIX": { "description": "Command prefix", "value": ".", "required": false },
+    "MODE": { "description": "public or private", "value": "public", "required": false },
+    "PLATFORM": { "description": "Platform label shown in the menu", "value": "Heroku", "required": false },
+    "PAIR_PHONE": { "description": "Optional: request a pairing code for this number on boot", "required": false },
+    "SUPABASE_URL": { "description": "Supabase project URL used by the pairing queue", "required": false },
+    "SUPABASE_SERVICE_ROLE_KEY": { "description": "Supabase service role key (server only)", "required": false },
+    "TELEGRAM_BOT_TOKEN": { "description": "Token for @BlackShadowOfficial_bot", "required": false },
+    "API_BASE": { "description": "Optional third-party API base for download/anime/tools commands", "required": false },
+    "API_KEY": { "description": "Optional third-party API key", "required": false }
+  }
+}
