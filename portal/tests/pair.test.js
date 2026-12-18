@@ -1,6 +1,6 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const handler = require('../api/pair.js');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import handler from '../api/pair.js';
 
 function createResponse() {
   return {

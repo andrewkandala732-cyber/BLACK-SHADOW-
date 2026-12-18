@@ -1,3 +1,5 @@
+import { createHmac, randomBytes } from 'node:crypto';
+
 const PHONE_PATTERN = /^[1-9][0-9]{7,14}$/;
 const REQUEST_ID_PATTERN = /^[a-f0-9-]{16,64}$/i;
 const TOKEN_PATTERN = /^[a-f0-9]{64}$/i;
@@ -5,7 +7,6 @@ const REQUEST_TTL_MS = 10 * 60 * 1000;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT = 3;
 const IP_RATE_LIMIT = 10;
-const { createHmac, randomBytes } = require('node:crypto');
 
 function respond(res, status, body) {
   res.statusCode = status;
@@ -130,7 +131,7 @@ async function readStatus(res, body) {
   });
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     respond(res, 405, { error: 'Use POST for pairing requests.' });

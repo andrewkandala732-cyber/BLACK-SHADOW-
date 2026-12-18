@@ -44,13 +44,17 @@ process — never from the static web page.
 - Delete `./session` and retry if the stored session is stale or was logged out.
 - The portal shows **Worker not responding** after 45 seconds when nothing is polling the queue.
 
-## Vercel portal and Telegram pairing
+## Pairing portal and Telegram bot
 
-The `portal/` directory is a separate Vercel project. In Vercel, import this repository and set the
-project's **Root Directory** to `portal`. Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as
-server-side environment variables for the Vercel project, plus a random `PAIRING_RATE_LIMIT_SECRET`
-for request throttling. The service-role key and rate-limit secret are only used by the serverless
-API route; never expose them in browser variables such as `NEXT_PUBLIC_*`.
+The `portal/` directory can be deployed as its own Railway service or Vercel project. For Railway,
+create a second service from this repository and set its **Root Directory** to `/portal`; it starts
+with `npm start`. Railway generates its public URL when you enable a domain in the service's
+**Networking** settings. For Vercel, import this repository and set the project's **Root Directory**
+to `portal`.
+
+In the portal service, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to the same project used by
+the worker, plus a random `PAIRING_RATE_LIMIT_SECRET`. These are server-side variables only; never
+expose either secret in browser variables such as `NEXT_PUBLIC_*`.
 
 Run `portal/pairing_requests.sql` in the Supabase SQL Editor to create or update the queue table.
 The Vercel API creates pending requests; it does not connect to WhatsApp or generate codes itself.
