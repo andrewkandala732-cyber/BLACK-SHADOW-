@@ -81,6 +81,14 @@ may need to be paired again after a restart. Hosting plans may incur charges.
 Vercel is supported for the portal only. Do not deploy the WhatsApp worker there: serverless functions
 can stop between requests, which breaks the WhatsApp connection and pairing worker.
 
+## Public and private command modes
+
+The default `MODE` is `public`: anyone can use regular commands, while owner-only commands remain
+restricted. Set `MODE=private` in the worker's environment to limit commands to the configured
+`OWNER_NUMBERS`. You can also switch modes while running with `.mode public` or `.mode private`;
+runtime changes last until the worker restarts. The linked WhatsApp account can run owner commands
+from its own chat without needing to duplicate its number in `OWNER_NUMBERS`.
+
 ## Commands
 
 194 commands across 10 categories: GENERAL, AI, ADMIN, OWNER, FUN, DOWNLOAD,
