@@ -1,5 +1,6 @@
 import config from '../config.js';
 import { buildMenu } from '../lib/menu.js';
+import { buildMenuImage } from '../lib/menu-image.js';
 import { uptimeSeconds } from '../lib/store.js';
 import { formatUptime } from '../lib/utils.js';
 
@@ -22,8 +23,13 @@ export default {
       description: 'Show the full BLACK SHADOW menu',
       usage: 'menu',
       aliases: ['start', 'm'],
-      run: async ({ reply, prefix, settings, latency }) =>
-        reply(buildMenu({ prefix, mode: settings.mode, speed: latency })),
+      run: async ({ sock, from, prefix, settings, latency }) => {
+        const caption = buildMenu({ prefix, mode: settings.mode, speed: latency });
+        await sock.sendMessage(from, {
+          image: buildMenuImage({ prefix, mode: settings.mode }),
+          caption,
+        });
+      },
     },
     help: {
       description: 'Show help for a command',

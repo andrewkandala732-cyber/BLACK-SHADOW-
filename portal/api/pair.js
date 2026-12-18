@@ -140,7 +140,7 @@ export default async function handler(req, res) {
   if (
     !process.env.SUPABASE_URL ||
     !process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    !process.env.PAIRING_RATE_LIMIT_SECRET
+    (process.env.PAIRING_RATE_LIMIT_SECRET || '').length < 32
   ) {
     respond(res, 503, { error: 'Pairing service is not configured.' });
     return;

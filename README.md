@@ -99,3 +99,5 @@ from its own chat without needing to duplicate its number in `OWNER_NUMBERS`.
 UTILITY, ANIME, TEXTMAKER, TOOLS. Send `.menu` to list them.
 
 No attack, crash, spam or account-ban commands are included.
+
+The `.menu` command sends a styled menu image with the command list as its caption.

@@ -25,7 +25,7 @@ test('rejects invalid phone numbers without contacting Supabase', async () => {
   const originalFetch = global.fetch;
   process.env.SUPABASE_URL = 'https://example.supabase.co';
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
-  process.env.PAIRING_RATE_LIMIT_SECRET = 'test-rate-limit-secret';
+  process.env.PAIRING_RATE_LIMIT_SECRET = 'a'.repeat(32);
   global.fetch = () => assert.fail('fetch should not be called');
   const res = createResponse();
   try {
@@ -46,7 +46,7 @@ test('creates a pending request and returns its private status token', async () 
   };
   process.env.SUPABASE_URL = 'https://example.supabase.co';
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
-  process.env.PAIRING_RATE_LIMIT_SECRET = 'test-rate-limit-secret';
+  process.env.PAIRING_RATE_LIMIT_SECRET = 'a'.repeat(32);
   const res = createResponse();
   try {
     await handler({
@@ -76,7 +76,7 @@ test('returns a pairing code only for a matching request token', async () => {
   };
   process.env.SUPABASE_URL = 'https://example.supabase.co';
   process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
-  process.env.PAIRING_RATE_LIMIT_SECRET = 'test-rate-limit-secret';
+  process.env.PAIRING_RATE_LIMIT_SECRET = 'a'.repeat(32);
   const res = createResponse();
   const token = 'a'.repeat(64);
   try {
