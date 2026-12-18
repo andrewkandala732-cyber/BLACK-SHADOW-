@@ -12,7 +12,6 @@
     "pair": "node index.js --pair"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.45.4",
     "@whiskeysockets/baileys": "^6.7.9",
     "axios": "^1.7.7",
     "pino": "^9.4.0",

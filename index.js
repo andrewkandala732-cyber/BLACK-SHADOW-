@@ -9,8 +9,9 @@ import pino from 'pino';
 import qrcode from 'qrcode-terminal';
 import config from './config.js';
 import { attachMessageHandler } from './lib/handler.js';
-import { requestCodeWithRetry, startPairingWorker } from './lib/pairing.js';
+import { requestCodeWithRetry, startPairingCleanup } from './lib/pairing.js';
 import { startTelegramBot } from './lib/telegram.js';
+import { startPortalServer } from './portal/server.js';
 import { setSocket } from './lib/store.js';
 import { jidToNumber } from './lib/utils.js';
 
@@ -129,8 +130,9 @@ start().catch((err) => {
   process.exit(1);
 });
 
-startPairingWorker();
+startPairingCleanup();
 startTelegramBot();
+startPortalServer();
 
 process.on('uncaughtException', (err) => console.error('uncaughtException:', err?.message));
 process.on('unhandledRejection', (err) => console.error('unhandledRejection:', err?.message));

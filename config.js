@@ -1,7 +1,7 @@
 /**
  * BLACK SHADOW — central configuration.
  * Every value can be overridden with an environment variable so the same
- * image can be deployed to Heroku, Vercel, Koyeb or Render.
+ * image can be deployed to Railway, Heroku, Koyeb or Render.
  */
 const env = process.env;
 
@@ -24,10 +24,7 @@ export default {
   sessionDir: env.SESSION_DIR || './session',
   pairPhone: (env.PAIR_PHONE || '').replace(/[^0-9]/g, ''),
 
-  // Shared pairing queue (same Supabase project as the web portal)
-  supabaseUrl: env.SUPABASE_URL || '',
-  supabaseServiceKey: env.SUPABASE_SERVICE_ROLE_KEY || '',
-  pairingPollMs: Number(env.PAIRING_POLL_MS || 5000),
+  // Pairing request expiration
   pairingTtlMinutes: Number(env.PAIRING_TTL_MINUTES || 10),
 
   // Telegram device-link bot
@@ -47,6 +44,6 @@ export default {
   autoStatusView: env.AUTO_STATUS_VIEW === 'true',
   maxWarn: Number(env.MAX_WARN || 3),
 
-  webPortal: env.WEB_PORTAL || 'https://black-shadow.vercel.app',
+  webPortal: env.WEB_PORTAL || '',
   repoUrl: env.REPO_URL || 'https://github.com/black-shadow/black-shadow-bot',
 };

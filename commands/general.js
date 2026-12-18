@@ -64,7 +64,7 @@ export default {
             `Prefix: ${config.prefix}`,
             `Mode: ${config.mode}`,
             `Platform: ${config.platform}`,
-            `Portal: ${config.webPortal}`,
+            `Portal: ${config.webPortal || 'Use the bot service public URL'}`,
           ].join('\n'),
         ),
     },

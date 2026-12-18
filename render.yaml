@@ -1,10 +1,11 @@
 services:
-  - type: worker
-    name: black-shadow-worker
+  - type: web
+    name: black-shadow
     runtime: docker
     plan: starter
     dockerfilePath: ./Dockerfile
     dockerContext: .
+    healthCheckPath: /healthz
     disk:
       name: black-shadow-session
       mountPath: /app/session
@@ -12,9 +13,5 @@ services:
     envVars:
       - key: SESSION_DIR
         value: /app/session
-      - key: SUPABASE_URL
-        sync: false
-      - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false
       - key: TELEGRAM_BOT_TOKEN
         sync: false

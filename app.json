@@ -2,11 +2,10 @@
   "name": "BLACK SHADOW",
   "description": "BLACK SHADOW WhatsApp bot — NodeJS + Baileys with web and Telegram device linking",
   "repository": "https://github.com/andrewkandala732-cyber/BLACK-SHADOW-",
-  "logo": "https://black-shadow.vercel.app/icon.png",
   "keywords": ["whatsapp", "baileys", "bot", "black-shadow"],
   "stack": "container",
   "formation": {
-    "worker": {
+    "web": {
       "quantity": 1,
       "size": "basic"
     }
@@ -19,8 +18,6 @@
     "MODE": { "description": "public or private", "value": "public", "required": false },
     "PLATFORM": { "description": "Platform label shown in the menu", "value": "Heroku", "required": false },
     "PAIR_PHONE": { "description": "Optional: request a pairing code for this number on boot", "required": false },
-    "SUPABASE_URL": { "description": "Supabase project URL used by the pairing queue", "required": false },
-    "SUPABASE_SERVICE_ROLE_KEY": { "description": "Supabase service role key (server only)", "required": false },
     "TELEGRAM_BOT_TOKEN": { "description": "Token for @BlackShadowOfficial_bot", "required": false },
     "API_BASE": { "description": "Optional third-party API base for download/anime/tools commands", "required": false },
     "API_KEY": { "description": "Optional third-party API key", "required": false }
