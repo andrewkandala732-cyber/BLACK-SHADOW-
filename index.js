@@ -8,7 +8,7 @@ import makeWASocket, {
 import pino from 'pino';
 import qrcode from 'qrcode-terminal';
 import config from './config.js';
-import { handleMessage } from './lib/handler.js';
+import { attachMessageHandler } from './lib/handler.js';
 import { requestCodeWithRetry, startPairingWorker } from './lib/pairing.js';
 import { startTelegramBot } from './lib/telegram.js';
 import { setSocket } from './lib/store.js';
@@ -98,17 +98,7 @@ async function start() {
     }
   });
 
-  sock.ev.on('messages.upsert', async ({ messages, type }) => {
-    if (type !== 'notify') return;
-    for (const msg of messages) {
-      if (!msg.message || msg.key.fromMe) continue;
-      try {
-        await handleMessage(sock, msg);
-      } catch (err) {
-        console.error('Handler error:', err?.message);
-      }
-    }
-  });
+  attachMessageHandler(sock);
 
   sock.ev.on('call', async (calls) => {
     for (const call of calls) {
