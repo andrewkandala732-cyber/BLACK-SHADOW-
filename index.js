@@ -19,6 +19,11 @@ const logger = pino({ level: process.env.LOG_LEVEL || 'silent' });
 const wantsPairFlag = process.argv.includes('--pair');
 const usePairingCode = Boolean(config.pairPhone);
 
+// FIX 1: codeRequested is OUTSIDE start() so it does not reset to false on every restart
+let codeRequested = false;
+let isConnected = false;
+let reconnectTimer = null;
+
 async function resolveVersion() {
   try {
     const { version } = await fetchLatestBaileysVersion();
@@ -48,8 +53,6 @@ async function start() {
   setSocket(sock);
   sock.ev.on('creds.update', saveCreds);
 
-  let codeRequested = false;
-
   sock.ev.on('connection.update', async (update) => {
     const { connection, lastDisconnect, qr } = update;
 
@@ -71,6 +74,8 @@ async function start() {
           } catch (err) {
             console.error('Pairing code request failed:', err?.message);
             console.error('Restart with a fresh session folder, or unset PAIR_PHONE to use the QR code.');
+            // If it fails, allow retry after 30 seconds
+            setTimeout(() => { codeRequested = false; }, 30000);
           }
         }
       } else {
@@ -82,6 +87,8 @@ async function start() {
     }
 
     if (connection === 'open') {
+      isConnected = true;
+      codeRequested = false; // Connected, reset for next time
       console.log(`[${config.botName}] connected as ${jidToNumber(sock.user?.id)}`);
     }
 
@@ -89,12 +96,35 @@ async function start() {
       const statusCode = lastDisconnect?.error?.output?.statusCode;
       const loggedOut = statusCode === DisconnectReason.loggedOut;
       console.log(`[${config.botName}] connection closed (${statusCode ?? 'unknown'})`);
-      if (!loggedOut) {
-        setTimeout(() => {
-          start().catch((err) => console.error('Reconnect failed:', err?.message));
-        }, 3000);
-      } else {
+
+      // FIX 2: Do not restart while we are still waiting to link
+      // If a code was already requested and we are not connected, wait 1 minute, do not request a new code
+      if (loggedOut) {
         console.log('Session logged out. Delete the session folder and pair again.');
+        codeRequested = false;
+        isConnected = false;
+        return;
+      }
+
+      if (codeRequested && !isConnected) {
+        console.log('Waiting for pairing to finish, NOT restarting socket...');
+        // Do not restart, wait for the user to finish entering the code
+        // If after 2 minutes there is still no link, then restart and request a new code
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(() => {
+          console.log('Pairing timeout, resetting to request new code...');
+          codeRequested = false;
+          start().catch((err) => console.error('Reconnect failed:', err?.message));
+        }, 120000); // 2 minutes
+        return;
+      }
+
+      // If we were already connected and then disconnected, restart after 10 seconds (not 3)
+      if (!loggedOut) {
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(() => {
+          start().catch((err) => console.error('Reconnect failed:', err?.message));
+        }, 10000);
       }
     }
   });
