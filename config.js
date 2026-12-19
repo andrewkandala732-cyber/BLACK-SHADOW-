@@ -17,11 +17,12 @@ export default {
   prefix: env.PREFIX || '.',
   mode: (env.MODE || 'public').toLowerCase(),
   version: env.VERSION || 'v1.0.0',
-  platform: env.PLATFORM || 'Heroku',
+  platform: env.PLATFORM || 'Railway',
   timezone: env.TZ || 'Africa/Nairobi',
 
   // Session storage
-  sessionDir: env.SESSION_DIR || './session',
+  // On Railway this must match the Volume Mount Path: /app/session
+  sessionDir: env.SESSION_DIR || '/app/session',
   pairPhone: (env.PAIR_PHONE || '').replace(/[^0-9]/g, ''),
 
   // Pairing request expiration
